@@ -1,0 +1,17 @@
+Scenario,Mode,Axis,RMS_Error_deg,Peak_Error_deg,Final_Error_deg,WorstSettlingTime_s,WorstOvershoot_pct,MaxCrossDisturbance_deg,PeakAbsolutePosition_deg,AllTransitionsSettled
+Prueba 1 - Escalon en PAN,Sin controlador optico externo,PAN,0.643015981041864,5,0.0670722196224591,0.36,14.6704981470312,0,5.73352490735156,1
+Prueba 1 - Escalon en PAN,Sin controlador optico externo,TILT,0,0,0,0,NaN,0,0,1
+Prueba 1 - Escalon en PAN,Con controlador MIMO regularizado,PAN,1.01567748907685,5,2.83449901411645e-06,0.52,0,0,4.99999716550099,1
+Prueba 1 - Escalon en PAN,Con controlador MIMO regularizado,TILT,0.117977153212455,0.452643613099951,-9.20232153755397e-06,0,NaN,0.452643613099951,0.452643613099951,1
+Prueba 2 - Escalon en TILT,Sin controlador optico externo,PAN,0,0,0,0,NaN,0,0,1
+Prueba 2 - Escalon en TILT,Sin controlador optico externo,TILT,0.643268640663512,5,0.0512780056799134,0.36,15.1446890924931,0,5.75723445462465,1
+Prueba 2 - Escalon en TILT,Con controlador MIMO regularizado,PAN,0.118096999864375,0.452671728574099,-9.21541390518119e-06,0,NaN,0.452671728574099,0.452671728574099,1
+Prueba 2 - Escalon en TILT,Con controlador MIMO regularizado,TILT,1.16624448534417,5,2.99767171511438e-05,0.84,0,0,4.99997002328285,1
+Prueba 3 - Escalon simultaneo,Sin controlador optico externo,PAN,0.643015981041864,5,0.0670722196224591,0.36,14.6704981470312,0,5.73352490735156,1
+Prueba 3 - Escalon simultaneo,Sin controlador optico externo,TILT,0.385961184398107,3,0.0307668034079485,0.36,15.1446890924931,0,3.45434067277479,1
+Prueba 3 - Escalon simultaneo,Con controlador MIMO regularizado,PAN,0.997248901221333,5,-2.69474937973478e-06,0.46,1.25164661807735,0,5.06258233090387,1
+Prueba 3 - Escalon simultaneo,Con controlador MIMO regularizado,TILT,0.642189744547943,3,8.783708847995e-06,0.7,0,0,2.99999121629115,1
+Prueba 4 - Cambios de posicion de la fuente,Sin controlador optico externo,PAN,0.782596898915393,9.93292778037748,4.50563796981835e-11,0.36,16.0119425394817,0.0670722197126366,6.53412203432564,1
+Prueba 4 - Cambios de posicion de la fuente,Sin controlador optico externo,TILT,0.470727253876655,5.96923319659199,2.82225050192698e-11,0.36,16.1702492058022,0.0307668034386019,3.9394481489576,1
+Prueba 4 - Cambios de posicion de la fuente,Con controlador MIMO regularizado,PAN,1.24584716208081,10.0000629347775,-3.10059906477329e-05,0.52,1.25100185548571,0.543186010045981,5.54318601004598,1
+Prueba 4 - Cambios de posicion de la fuente,Con controlador MIMO regularizado,TILT,0.857995186148336,5.99980992588946,9.97439627236448e-05,0.84,0,0.905350898815114,2.99981443988183,1
