@@ -934,7 +934,257 @@ Adicionalmente, la regularización permitió reducir en un $40.33\%$ la máxima 
 
 La selección representa un compromiso entre estabilidad, velocidad de respuesta, desacoplamiento y sensibilidad al ruido. No obstante, su validación definitiva queda sujeta a la incorporación de la banda muerta, la saturación de los actuadores, la cuantización angular, la evaluación del ruido en lazo cerrado y la posterior implementación experimental del sistema.
 
+
 \section{Simulaciones}
+
+Con el propósito de evaluar el comportamiento dinámico del sistema de seguimiento ``El Girasol'', se desarrolló una herramienta de simulación modular en MATLAB. Esta herramienta integra los modelos matemáticos de los servomotores, el subsistema de percepción óptica y el controlador integral multivariable regularizado, permitiendo estudiar la respuesta del sistema ante diferentes condiciones de movimiento de la fuente luminosa.
+
+El proceso de simulación se planteó como una etapa de evaluación del diseño de control previamente desarrollado. En particular, se buscó verificar la capacidad del sistema para seguir referencias angulares individuales y simultáneas, observar la interacción entre los dos grados de libertad y analizar su comportamiento ante cambios sucesivos en la posición de la fuente.
+
+Para ello, se definieron cuatro escenarios de prueba: desplazamiento individual del eje horizontal (\emph{Pan}), desplazamiento individual del eje vertical (\emph{Tilt}), movimiento simultáneo de ambos ejes y seguimiento de una secuencia de posiciones de una fuente luminosa móvil. Adicionalmente, se implementó un caso de referencia sin controlador óptico externo para observar la respuesta de los actuadores ante comandos directos de posición.
+
+\subsection{Implementación del entorno de simulación}
+
+La herramienta se organizó mediante una arquitectura modular, separando las funciones de configuración, modelado, control, generación de escenarios, simulación, análisis y representación gráfica. Esta estructura permite ejecutar las pruebas de manera individual o conjunta, manteniendo los mismos parámetros de operación y modelos matemáticos para facilitar la comparación entre escenarios.
+
+El modelo de los actuadores se construyó a partir de las funciones de transferencia identificadas experimentalmente para los servomotores Dynamixel AX-12A:
+
+\begin{equation}
+	G_{\mathrm{Pan}}(s) =
+	\frac{632.5}{s^2 + 25.33s + 641.1}
+\end{equation}
+
+\begin{equation}
+	G_{\mathrm{Tilt}}(s) =
+	\frac{627.3}{s^2 + 25.10s + 633.8}
+\end{equation}
+
+Ambos modelos representan la dinámica equivalente entre la referencia de posición y la posición angular alcanzada por cada actuador, considerando que los servomotores incorporan internamente un lazo de control de posición.
+
+Para el subsistema de percepción se utilizó el modelo lineal de pequeña señal obtenido experimentalmente mediante la matriz Jacobiana:
+
+\begin{equation}
+	\mathbf{J} =
+	\begin{bmatrix}
+		-0.06485802 & -0.02230000 \\
+		-0.06270000 & -0.01687204
+	\end{bmatrix}
+\end{equation}
+
+A partir de esta matriz, el vector de errores ópticos se aproximó mediante:
+
+\begin{equation}
+	\mathbf{e}[k] =
+	\mathbf{J}
+	\left(
+	\boldsymbol{\theta}_{\mathrm{ref}}[k]
+	-
+	\boldsymbol{\theta}[k]
+	\right)
+\end{equation}
+
+donde $\boldsymbol{\theta}_{\mathrm{ref}}$ corresponde a la posición angular de la fuente luminosa y $\boldsymbol{\theta}$ representa la posición angular del cabezal sensor. El modelo permite incorporar el acoplamiento entre los canales de percepción, de manera que un desplazamiento en uno de los ejes puede producir una variación en ambas señales de error.
+
+El controlador utilizado corresponde al controlador integral multivariable regularizado seleccionado en la etapa de diseño. Para las simulaciones se conservaron sus ganancias y el periodo de muestreo definidos previamente, sin realizar ajustes adicionales entre escenarios. La matriz de ganancias incrementales empleada fue:
+
+\begin{equation}
+	\mathbf{K}_D =
+	\begin{bmatrix}
+		3.8242 & -5.9058 \\
+		-15.6492 & 15.9598
+	\end{bmatrix}
+\end{equation}
+
+con un periodo de muestreo de:
+
+\begin{equation}
+	T_m = 0.02\,\text{s}
+\end{equation}
+
+La actualización de las referencias de los actuadores se realizó mediante la ley de control discreta:
+
+\begin{equation}
+	\boldsymbol{\theta}_r[k+1]
+	=
+	\boldsymbol{\theta}_r[k]
+	+
+	\mathbf{K}_D\mathbf{e}[k]
+\end{equation}
+
+De esta manera, las referencias angulares de ambos motores se actualizan en función de los errores ópticos obtenidos en cada instante de muestreo. La utilización de una única matriz de ganancias para todos los escenarios permite evaluar el comportamiento del controlador sin modificar sus parámetros según la trayectoria aplicada.
+
+\subsection{Condiciones de operación}
+
+Las simulaciones principales se ejecutaron bajo condiciones nominales, con el objetivo de estudiar inicialmente la respuesta del modelo y del controlador sin incorporar perturbaciones adicionales. Para ello, se establecieron las siguientes condiciones:
+
+\begin{itemize}
+	\item \textbf{Periodo de muestreo:} $T_m = 20\,\text{ms}$.
+	\item \textbf{Modelos de actuadores:} funciones de transferencia de segundo orden identificadas experimentalmente para los ejes \emph{Pan} y \emph{Tilt}.
+	\item \textbf{Modelo de percepción:} matriz Jacobiana experimental de pequeña señal.
+	\item \textbf{Controlador:} controlador integral multivariable regularizado con las ganancias seleccionadas durante el diseño.
+	\item \textbf{Ruido sensorial:} no se añadió ruido aleatorio adicional a las señales de los sensores.
+	\item \textbf{Conversión analógico-digital:} se desactivó la cuantización del ADC durante las simulaciones nominales.
+	\item \textbf{Banda muerta:} no se incorporó una zona muerta en los errores ópticos.
+	\item \textbf{Límites mecánicos:} no se activaron restricciones de posición para los actuadores, debido a que no se dispone de una caracterización experimental completa de dichos límites en el modelo utilizado.
+\end{itemize}
+
+Estas condiciones permiten establecer una referencia de desempeño nominal para el sistema. Sin embargo, los resultados obtenidos bajo esta configuración no representan por sí solos una validación frente a todas las perturbaciones que pueden presentarse durante la operación física.
+
+En particular, el modelo de percepción utiliza una aproximación lineal local alrededor del punto de operación central. Por lo tanto, su precisión depende de que los desplazamientos angulares se mantengan dentro de una región en la cual la aproximación Jacobiana resulte representativa del comportamiento experimental de los sensores.
+
+\subsection{Definición de los escenarios de simulación}
+
+Se establecieron cuatro escenarios para evaluar diferentes condiciones de operación del sistema. Las referencias angulares se definieron de forma que permitieran estudiar tanto la respuesta individual de los actuadores como la interacción entre los dos grados de libertad.
+
+\begin{table}[H]
+	\centering
+	\caption{Escenarios de prueba utilizados en las simulaciones del sistema.}
+	\label{tab:escenarios_simulacion}
+	\begin{tabular}{clp{7.0cm}}
+		\toprule
+		\textbf{Prueba} & \textbf{Escenario} & \textbf{Referencia aplicada} \\
+		\midrule
+		P1 & Movimiento en \emph{Pan} &
+		$5^\circ$ en el eje horizontal y $0^\circ$ en el eje vertical. \\
+		
+		P2 & Movimiento en \emph{Tilt} &
+		$0^\circ$ en el eje horizontal y $5^\circ$ en el eje vertical. \\
+		
+		P3 & Movimiento simultáneo &
+		$5^\circ$ en el eje horizontal y $3^\circ$ en el eje vertical. \\
+		
+		P4 & Fuente luminosa móvil &
+		Secuencia de posiciones angulares variables en ambos ejes. \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsubsection{Prueba P1: Desplazamiento individual en el eje Pan}
+
+En el primer escenario se aplicó una referencia angular de $5^\circ$ en el eje horizontal, mientras que el eje vertical permaneció en una referencia de $0^\circ$. Esta condición permite evaluar la capacidad del controlador para orientar el cabezal hacia una nueva posición horizontal y, simultáneamente, observar el efecto del acoplamiento entre los canales de percepción.
+
+La respuesta angular obtenida se presenta en la Figura~\ref{fig:sim_p1_pan}. En ella se compara la referencia establecida para cada eje con la posición angular calculada por el modelo de los actuadores durante la simulación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P1_PAN_01_seguimiento.png}
+	\caption{Respuesta angular del sistema ante una referencia de $5^\circ$ en el eje \emph{Pan}, manteniendo el eje \emph{Tilt} en $0^\circ$.}
+	\label{fig:sim_p1_pan}
+\end{figure}
+
+Esta prueba permite examinar dos aspectos del comportamiento del sistema. En primer lugar, se observa el seguimiento de la referencia horizontal, considerando el tiempo requerido para alcanzar la posición solicitada. En segundo lugar, se analiza la desviación inducida en el eje vertical, que no recibe una referencia distinta de cero.
+
+La respuesta del eje no excitado constituye un indicador de la interacción residual entre ambos canales. Aunque el controlador utiliza una compensación multivariable para reducir el efecto del acoplamiento, no se espera necesariamente que la desviación transitoria sea exactamente nula, debido a la regularización aplicada durante el diseño.
+
+\subsubsection{Prueba P2: Desplazamiento individual en el eje Tilt}
+
+En el segundo escenario se aplicó una referencia de $5^\circ$ en el eje vertical, manteniendo el eje horizontal en $0^\circ$. Esta prueba es equivalente a la anterior, pero permite estudiar el comportamiento del sistema ante un desplazamiento individual en el grado de libertad vertical.
+
+La respuesta angular correspondiente se muestra en la Figura~\ref{fig:sim_p2_tilt}. Se presentan las posiciones de ambos ejes durante el seguimiento, lo que permite observar tanto la respuesta principal del actuador \emph{Tilt} como la perturbación que puede aparecer en \emph{Pan}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P2_TILT_01_seguimiento.png}
+	\caption{Respuesta angular del sistema ante una referencia de $5^\circ$ en el eje \emph{Tilt}, manteniendo el eje \emph{Pan} en $0^\circ$.}
+	\label{fig:sim_p2_tilt}
+\end{figure}
+
+La comparación de las pruebas P1 y P2 permite estudiar si el comportamiento del controlador presenta diferencias entre los dos grados de libertad. Esto resulta relevante debido a que los modelos dinámicos de los servomotores no son idénticos y la matriz de sensibilidad óptica presenta diferentes magnitudes de acoplamiento para cada canal.
+
+Además, la observación del eje que permanece sin excitación permite evaluar el desacoplamiento dinámico conseguido mediante el controlador multivariable.
+
+\subsubsection{Prueba P3: Movimiento simultáneo de ambos ejes}
+
+El tercer escenario considera la aplicación simultánea de referencias angulares de $5^\circ$ en \emph{Pan} y $3^\circ$ en \emph{Tilt}. A diferencia de las pruebas individuales, en este caso ambos actuadores deben modificar su posición durante el mismo intervalo de simulación.
+
+La respuesta obtenida se presenta en la Figura~\ref{fig:sim_p3_simultanea}. Esta prueba permite observar la coordinación de los dos canales de control y determinar si el controlador mantiene un comportamiento adecuado cuando las dos referencias son diferentes de cero.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P3_SIMULTANEA_01_seguimiento.png}
+	\caption{Respuesta angular del sistema ante referencias simultáneas de $5^\circ$ en \emph{Pan} y $3^\circ$ en \emph{Tilt}.}
+	\label{fig:sim_p3_simultanea}
+\end{figure}
+
+El interés principal de esta prueba consiste en evaluar el comportamiento conjunto del sistema. La respuesta de cada actuador depende de su propia dinámica y de las dos señales de error óptico utilizadas por el controlador. Por consiguiente, la prueba permite estudiar el efecto de las ganancias cruzadas de la matriz de control durante una condición de seguimiento multivariable.
+
+Asimismo, permite observar si la aplicación simultánea de referencias produce sobreimpulsos o desviaciones transitorias adicionales respecto a las pruebas individuales.
+
+\subsubsection{Prueba P4: Seguimiento de una fuente luminosa móvil}
+
+El cuarto escenario se diseñó para representar una secuencia de cambios en la posición angular de la fuente luminosa. A diferencia de los escenarios anteriores, en los cuales se aplica una referencia constante, esta prueba considera varias transiciones entre posiciones distintas de ambos ejes.
+
+La trayectoria programada se definió mediante seis puntos de referencia, distribuidos entre los instantes $0$ y $10\,\text{s}$, como se muestra en el Cuadro~\ref{tab:trayectoria_fuente}.
+
+\begin{table}[H]
+	\centering
+	\caption{Secuencia de posiciones angulares utilizada en la prueba de fuente luminosa móvil.}
+	\label{tab:trayectoria_fuente}
+	\begin{tabular}{ccc}
+		\toprule
+		\textbf{Tiempo} $[\text{s}]$ &
+		\textbf{Pan} $[{}^\circ]$ &
+		\textbf{Tilt} $[{}^\circ]$ \\
+		\midrule
+		0  & 0  & 0 \\
+		2  & 5  & 0 \\
+		4  & 5  & 3 \\
+		6  & -5 & 3 \\
+		8  & -5 & -3 \\
+		10 & 0  & 0 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+La respuesta del sistema ante esta secuencia se presenta en la Figura~\ref{fig:sim_p4_fuente_movil}. En esta representación se comparan las referencias variables con las posiciones angulares obtenidas durante la simulación.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P4_FUENTE_MOVIL_01_seguimiento.png}
+	\caption{Seguimiento angular de una fuente luminosa con cambios sucesivos de posición en los ejes \emph{Pan} y \emph{Tilt}.}
+	\label{fig:sim_p4_fuente_movil}
+\end{figure}
+
+La secuencia permite evaluar el comportamiento del controlador ante cambios de sentido y desplazamientos de diferente magnitud. En particular, las transiciones de $5^\circ$ a $-5^\circ$ en \emph{Pan} y de $3^\circ$ a $-3^\circ$ en \emph{Tilt} permiten estudiar la respuesta ante cambios de referencia más pronunciados que los utilizados en las pruebas individuales.
+
+También se puede observar la perturbación transitoria que aparece en un eje cuando la fuente modifica su posición en el otro. Este comportamiento permite evaluar el desacoplamiento durante una trayectoria variable, condición que resulta más exigente que mantener una referencia angular constante.
+
+Debe señalarse que la secuencia corresponde a una trayectoria programada para la simulación y no a una trayectoria obtenida mediante mediciones experimentales de una fuente en movimiento. Su finalidad es establecer una condición reproducible para estudiar el comportamiento dinámico del controlador.
+
+\subsection{Caso de referencia sin controlador óptico externo}
+
+Como complemento a los escenarios anteriores, se implementó una condición de referencia en la cual la posición angular conocida de la fuente luminosa se aplica directamente como comando de posición a los modelos de los servomotores.
+
+En esta configuración no se utiliza la realimentación del subsistema óptico ni se ejecuta la ley de control multivariable. Los actuadores reciben directamente la referencia angular y su respuesta queda determinada por los modelos dinámicos identificados experimentalmente.
+
+Este caso permite observar la respuesta propia de los actuadores ante los comandos de posición establecidos y proporciona una referencia para comparar las respuestas obtenidas con el controlador óptico externo.
+
+No obstante, esta condición debe interpretarse como una referencia ideal de actuación y no como un sistema autónomo de seguimiento sin controlador. La posición de la fuente se conoce directamente y se suministra a los actuadores, por lo que no se requiere estimarla mediante las señales de los sensores.
+
+En consecuencia, las diferencias entre ambas configuraciones deben interpretarse considerando que corresponden a arquitecturas de operación distintas. La simulación con controlador incorpora el proceso de percepción y realimentación óptica, mientras que el caso de referencia aplica directamente la posición conocida de la fuente.
+
+\subsection{Variables registradas y procesamiento de resultados}
+
+Durante cada simulación se registraron las variables necesarias para caracterizar la respuesta dinámica del sistema. Estas variables permiten reconstruir el comportamiento temporal de los actuadores, evaluar el error de seguimiento y estudiar la interacción entre los dos grados de libertad.
+
+Las principales señales registradas fueron:
+
+\begin{itemize}
+	\item \textbf{Referencias angulares:} posiciones programadas para la fuente luminosa en los ejes \emph{Pan} y \emph{Tilt}.
+	\item \textbf{Posiciones angulares:} respuestas obtenidas a partir de los modelos dinámicos de los servomotores.
+	\item \textbf{Errores angulares:} diferencias entre las referencias y las posiciones alcanzadas por los actuadores.
+	\item \textbf{Errores ópticos:} señales diferenciales normalizadas calculadas mediante el modelo Jacobiano.
+	\item \textbf{Señales ADC reconstruidas:} estimaciones de las lecturas de los cuatro sensores a partir del modelo lineal de pequeña señal.
+	\item \textbf{Acciones de control:} incrementos de referencia generados por el controlador multivariable para cada actuador.
+\end{itemize}
+
+A partir de las posiciones angulares se calcularon indicadores de desempeño para cada eje, entre ellos el error cuadrático medio, el error máximo, el error final, el tiempo de asentamiento y el sobreimpulso. Adicionalmente, se registró la máxima desviación angular inducida sobre el eje que no recibía una referencia distinta de cero, con el propósito de cuantificar el acoplamiento residual durante las pruebas individuales.
+
+Para la prueba de fuente móvil también se verificó el asentamiento de las diferentes transiciones de referencia. Esto permite distinguir entre la respuesta ante un único cambio angular y el comportamiento del sistema durante una secuencia de desplazamientos sucesivos.
+
+Las señales ADC mostradas durante las simulaciones dinámicas corresponden a reconstrucciones ideales obtenidas a partir del Jacobiano y de un nivel total de iluminación constante. Por lo tanto, no representan nuevas mediciones experimentales de las fotoresistencias ni constituyen un modelo óptico no lineal completo. Las mediciones reales utilizadas para obtener la calibración se presentan en las secciones correspondientes a la caracterización experimental de los sensores.
+
+Finalmente, los datos generados se almacenaron en archivos de resultados para permitir su procesamiento posterior y la elaboración de las gráficas comparativas. Las respuestas temporales presentadas en esta sección constituyen la base para evaluar el desempeño del controlador y discutir las limitaciones observadas en las diferentes condiciones de operación.
 
 \section{Resultados y Análisis}
 
