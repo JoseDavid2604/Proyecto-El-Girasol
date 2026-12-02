@@ -1067,7 +1067,7 @@ La respuesta angular obtenida se presenta en la Figura~\ref{fig:sim_p1_pan}. En 
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P1_PAN_01_seguimiento.png}
+	\includegraphics[width=0.95\linewidth]{Figuras/P1_PAN_01_seguimiento.png}
 	\caption{Respuesta angular del sistema ante una referencia de $5^\circ$ en el eje \emph{Pan}, manteniendo el eje \emph{Tilt} en $0^\circ$.}
 	\label{fig:sim_p1_pan}
 \end{figure}
@@ -1084,7 +1084,7 @@ La respuesta angular correspondiente se muestra en la Figura~\ref{fig:sim_p2_til
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P2_TILT_01_seguimiento.png}
+	\includegraphics[width=0.95\linewidth]{Figuras/P2_TILT_01_seguimiento.png}
 	\caption{Respuesta angular del sistema ante una referencia de $5^\circ$ en el eje \emph{Tilt}, manteniendo el eje \emph{Pan} en $0^\circ$.}
 	\label{fig:sim_p2_tilt}
 \end{figure}
@@ -1101,7 +1101,7 @@ La respuesta obtenida se presenta en la Figura~\ref{fig:sim_p3_simultanea}. Esta
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P3_SIMULTANEA_01_seguimiento.png}
+	\includegraphics[width=0.95\linewidth]{Figuras/P3_SIMULTANEA_01_seguimiento.png}
 	\caption{Respuesta angular del sistema ante referencias simultáneas de $5^\circ$ en \emph{Pan} y $3^\circ$ en \emph{Tilt}.}
 	\label{fig:sim_p3_simultanea}
 \end{figure}
@@ -1140,7 +1140,7 @@ La respuesta del sistema ante esta secuencia se presenta en la Figura~\ref{fig:s
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.95\linewidth]{../Simulaciones/Resultados/Figuras/P4_FUENTE_MOVIL_01_seguimiento.png}
+	\includegraphics[width=0.95\linewidth]{Figuras/P4_FUENTE_MOVIL_01_seguimiento.png}
 	\caption{Seguimiento angular de una fuente luminosa con cambios sucesivos de posición en los ejes \emph{Pan} y \emph{Tilt}.}
 	\label{fig:sim_p4_fuente_movil}
 \end{figure}
@@ -1188,7 +1188,164 @@ Finalmente, los datos generados se almacenaron en archivos de resultados para pe
 
 \section{Resultados y Análisis}
 
+\subsection{Ajuste Experimental del Controlador}
+Durante las pruebas experimentales sobre el sistema físico fue necesario aplicar un ajuste escalar a la matriz de ganancias del controlador integral multivariable regularizado con el fin de moderar la agresividad de las correcciones angulares y evitar respuestas bruscas o saturaciones ante lecturas sensoriales con ruido y no linealidades no modeladas.
+
+\subsubsection{Controlador Continuo Ajustado}
+A partir del controlador MIMO-I regularizado obtenido en el diseño nominal:
+\begin{equation}
+C_R(s) = \frac{\mathbf{K}_R}{s}
+\end{equation}
+donde:
+\begin{equation}
+\mathbf{K}_R = \begin{bmatrix} 191.2124 & -295.2918 \\ -782.4616 & 797.9920 \end{bmatrix}
+\end{equation}
+
+Al introducir el factor de ajuste $\alpha$, se define la ley continua escalada:
+\begin{equation}
+\mathbf{C}_{R,\alpha}(s) = \frac{\alpha\mathbf{K}_R}{s}
+\end{equation}
+y la matriz de ganancias efectiva:
+\begin{equation}
+\mathbf{K}_{R,\alpha} = \alpha\mathbf{K}_R
+\end{equation}
+
+Evaluando con $\alpha = 0.10$, se obtiene:
+\begin{equation}
+\boxed{
+\mathbf{K}_{R,\alpha} = \begin{bmatrix} 19.12124 & -29.52918 \\ -78.24616 & 79.79920 \end{bmatrix}
+}
+\end{equation}
+
+Por lo tanto, el controlador continuo ajustado queda expresado como:
+\begin{equation}
+\boxed{
+\mathbf{C}_{R,\alpha}(s) = \frac{1}{s}\begin{bmatrix} 19.12124 & -29.52918 \\ -78.24616 & 79.79920 \end{bmatrix}
+}
+\end{equation}
+
+\subsubsection{Controlador Discreto Ajustado}
+Aplicando discretización por Euler hacia adelante con un periodo de muestreo de $T_m = 0.02\text{ s}$, el controlador discreto ajustado en radianes toma la forma:
+\begin{equation}
+\mathbf{C}_{R,\alpha}(z) = \frac{T_m\alpha\mathbf{K}_R}{z - 1}
+\end{equation}
+
+Sustituyendo los valores numéricos correspondientes:
+\begin{equation}
+\boxed{
+\mathbf{C}_{R,\alpha}(z) = \frac{1}{z - 1}\begin{bmatrix} 0.3824248 & -0.5905836 \\ -1.5649232 & 1.5959840 \end{bmatrix}
+}
+\end{equation}
+esta expresión representa el controlador discreto efectivo en radianes previo a su conversión a unidades de comando de los servomotores.
+
+\subsubsection{Comparación de las Ganancias}
+En el Cuadro~\ref{tab:comparacion_ganancias_alpha} se contrastan las magnitudes absolutas de las ganancias continuas entre el diseño original ($\alpha = 1.00$, $100\%$) y el ajuste experimental ($\alpha = 0.10$, $10\%$).
+
+\begin{table}[H]
+    \centering
+    \caption{Comparación de magnitudes absolutas de las ganancias continuas del controlador MIMO-I regularizado.}
+    \label{tab:comparacion_ganancias_alpha}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Magnitud ganancias continuas} & \textbf{Controlador original} & \textbf{Controlador ajustado} \\
+        \midrule
+        $|K_{R,11}|$ & $191.2124$ & $19.1212$ \\
+        $|K_{R,12}|$ & $295.2918$ & $29.5292$ \\
+        $|K_{R,21}|$ & $782.4616$ & $78.2462$ \\
+        $|K_{R,22}|$ & $797.9920$ & $79.7992$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La acción integral se ha reducido un $90\%$, lo que implica que, ante los mismos errores sensoriales, los incrementos angulares son diez veces menores. En términos prácticos, esto favorece un movimiento más suave, menos agresivo y con menor tendencia a alcanzar los límites operativos, aunque no implica necesariamente que el tiempo de asentamiento sea exactamente diez veces mayor.
+
+\subsection{Resultados de la Calibración Inicial}
+El sistema operó bajo un código realizado en C++ y mediante la aplicación Arduino IDE para realizar una conexión con el Arbotix-M, sin embargo, antes de realizar un seguimiento de la fuente de luz fue necesario calibrar las fotorresistencias, lo cual se realiza a través del mismo código. La calibración inicial realizada antes del seguimiento permitió estimar los errores residuales en la condición de referencia y aplicar la compensación correspondiente. Los valores obtenidos se resumen en el Cuadro~\ref{tab:resultados_calibracion}.
+
+\begin{table}[H]
+    \centering
+    \caption{Resultados de la calibración inicial del subsistema de sensado.}
+    \label{tab:resultados_calibracion}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parámetro} & \textbf{Valor} \\
+        \midrule
+        Muestras utilizadas & $100$ \\
+        $EX_0$ & $-0.023165$ \\
+        $EY_0$ & $-0.075898$ \\
+        $EX$ después de calibrar & $-0.000253$ \\
+        $EY$ después de calibrar & $+0.000702$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los errores inmediatamente posteriores a la calibración son cercanos a cero, lo que indica que la compensación del punto de equilibrio está funcionando correctamente en las condiciones iniciales.
+
+\subsection{Análisis del Seguimiento Experimental}
+Durante la prueba experimental de seguimiento se registraron los parámetros generales resumidos en el Cuadro~\ref{tab:seguimiento_general}.
+
+\begin{table}[H]
+    \centering
+    \caption{Resumen general del registro de seguimiento experimental.}
+    \label{tab:seguimiento_general}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parámetro de seguimiento} & \textbf{Registro} \\
+        \midrule
+        Duración registrada del seguimiento & $61\text{ s}$ \\
+        Muestras con seguimiento activo & $62$ \\
+        Indicaciones de saturación registradas & $0$ \\
+        Periodo nominal de control & $20\text{ ms}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Comportamiento de las Referencias Angulares}
+Los rangos de las referencias angulares generadas para cada eje durante la prueba se detallan en el Cuadro~\ref{tab:rangos_referencias}.
+
+\begin{table}[H]
+    \centering
+    \caption{Rangos y excursión de las referencias angulares durante el seguimiento experimental.}
+    \label{tab:rangos_referencias}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Parámetro} & \textbf{\emph{Pan}} & \textbf{\emph{Tilt}} \\
+        \midrule
+        Referencia mínima & $4.11^\circ$ & $-34.90^\circ$ \\
+        Referencia máxima & $114.37^\circ$ & $41.94^\circ$ \\
+        Excursión angular registrada & $110.26^\circ$ & $76.84^\circ$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Esto representa una mejora importante respecto a las primeras pruebas, en las cuales las referencias alcanzaban frecuentemente los límites establecidos. Es importante aclarar que estas son las referencias enviadas a los motores, no mediciones directas de sus posiciones físicas.
+
+\subsection{Comportamiento de los Errores Sensoriales}
+La evolución temporal de los errores normalizados estimados por el subsistema de sensado durante la prueba experimental se ilustra en la Figura~\ref{fig:errores_sensoriales}.
+
+\begin{figure}[H]
+    \centering
+    % Reemplaza con el nombre exacto de tu archivo de imagen en la carpeta Figuras/
+    \includegraphics[width=0.9\linewidth]{Figuras/Comportamiento errores sensoriales.png}
+    \caption{Comportamiento temporal de los errores sensoriales durante el seguimiento experimental.}
+    \label{fig:errores_sensoriales}
+\end{figure}
+
+\subsubsection{Análisis del Comportamiento de los Errores Sensoriales y Desempeño Global}
+A partir de los registros de calibración inicial, las trayectorias de referencia y la evolución observada en la Figura~\ref{fig:errores_sensoriales}, se aprecia que los errores residuales iniciales ($EX_0 = -0.023165$ y $EY_0 = -0.075898$) disminuyeron tras la calibración con $100$ muestras hasta valores cercanos a cero ($EX = -0.000253$ y $EY = +0.000702$). Este resultado indica que la compensación de offset en oscuridad, la ganancia de calibración central y la sustracción de los errores residuales establecen de forma adecuada la condición de equilibrio inicial antes de comenzar el seguimiento.
+
+Durante los $61\text{ s}$ de seguimiento registrado, con $62$ muestras activas y un periodo nominal de control de $20\text{ ms}$, la aplicación del factor de atenuación $\alpha = 0.10$ sobre el controlador MIMO-I regularizado redujo en un $90\%$ la acción integral nominal, suavizando los incrementos angulares ante lecturas sensoriales con ruido y no linealidades propias de las cuatro fotoresistencias separadas por el tabique divisor. Esta moderación de la ganancia, junto con la regularización de Tikhonov ($\lambda = 0.0026473953$) que redujo en un $40.33\%$ la norma de compensación frente a la inversión directa, favoreció una operación sin saturaciones registradas ($0$ indicaciones) y con excursiones de referencia amplias pero controladas ($110.26^\circ$ en \emph{Pan} y $76.84^\circ$ en \emph{Tilt}).
+
+Asimismo, la evolución de los errores normalizados en la Figura~\ref{fig:errores_sensoriales} refleja el efecto conjunto de la asimetría del arreglo óptico, el acoplamiento residual entre ejes y los desplazamientos angulares de la fuente. Como las excursiones reportadas corresponden a las consignas angulares enviadas a los servomotores Dynamixel AX-12A y no a mediciones directas del ángulo físico alcanzado ni a un registro continuo de todos los ciclos de $20\text{ ms}$, el comportamiento en lazo cerrado real está sujeto también a la dinámica interna de los actuadores y a las condiciones de iluminación durante cada intervalo de muestreo.
+
 \section{Conclusiones}
+
+\section{Conclusiones}
+La caracterización experimental de los servomotores Dynamixel AX-12A y del arreglo de cuatro fotoresistencias (LDR) permitió establecer un modelo integrado de dos grados de libertad para el sistema ``El Girasol''. En las pruebas de respuesta al escalón, ambos ejes mostraron una dinámica subamortiguada consistente alrededor de $\zeta \approx 0.50$ y frecuencias naturales cercanas a $25.25\text{ rad/s}$, lo que respaldó su representación como sistemas de segundo orden para el análisis y diseño de control.
+
+En el subsistema de sensado, la compensación en oscuridad, la calibración referida al punto central y la normalización diferencial permitieron reducir los errores residuales iniciales a valores cercanos a cero tras la calibración ($EX = -0.000253$ y $EY = +0.000702$), mientras que el ajuste local de pequeña señal en $\pm 10^\circ$ evidenció no linealidades, asimetría y un fuerte acoplamiento cruzado entre los ejes \emph{Pan} y \emph{Tilt} ($C_{x\rightarrow y} = 96.656\%$ y $C_{y\rightarrow x} = 131.898\%$). Esta interacción provocó que controladores integrales individuales estables en cada eje por separado condujeran a inestabilidad en el sistema acoplado, confirmando la necesidad de un esquema multivariable.
+
+El controlador integral multivariable regularizado resolvió la inestabilidad del lazo acoplado y redujo en un $40.33\%$ la norma de compensación respecto a la inversión directa, moderando la amplificación potencial del ruido a cambio de un acoplamiento transitorio acotado. Posteriormente, el ajuste experimental con el factor de atenuación $\alpha = 0.10$ suavizó la acción integral en un $90\%$, logrando un seguimiento de $61\text{ s}$ sin saturaciones registradas y con excursiones de referencia de $110.26^\circ$ en \emph{Pan} y $76.84^\circ$ en \emph{Tilt}, aunque su validación completa queda sujeta al registro directo de la posición física de los motores y al refinamiento experimental frente a variaciones de iluminación y ruido.
 
 \printbibliography[title={Bibliografía},heading=bibintoc]
 
