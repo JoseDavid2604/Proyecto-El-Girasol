@@ -24,12 +24,10 @@ Diseñar, modelar e implementar un sistema de control de dos grados de libertad 
 
 - 2 servomotores DYNAMIXEL AX-12A.
 - 1 tarjeta controladora ArbotiX-M.
-- 4 fototransistores infrarrojos PT1302B/C2 (selección propuesta).
+- 4 fotorresistencias.
 - Resistencias para acondicionamiento de señales.
-- Batería y elementos de alimentación.
+- Elementos de alimentación (fuente de 12 V para el funcionamiento de los servomotores).
 - Estructura mecánica del brazo robótico.
-
-También se consideran fotoresistencias 9P5-A para pruebas comparativas de detección luminosa.
 
 ## 4. Desarrollo del proyecto
 
@@ -48,16 +46,19 @@ El trabajo se divide en las siguientes etapas:
 
 ## 5. Organización del repositorio
 
-- `01_Informe/`: informe.
-- `02_Motores/`: códigos fuente y algoritmos de control.
-- `03_/Modelo`: ecuaciones, funciones de transferencia y modelos.
-- `04_Simulaciones/`: simulaciones, datos y gráficas experimentales.
-- `05_Evidencias/`: fotografías y videos.
+- `Controladores/`: códigos relacionados al modelado del controlador.
+- `Fotoresistencias/`: códigos del modelado de las fotorresistencias.
+- `Informe/`: código en Látex del informe, figuras utilizadas y el informe en formato PDF.
+- `Motores/`: códigos para el modelado de los motores.
+- `Modelo`: ecuaciones, funciones de transferencia y modelos.
+- `Simulaciones/`: simulaciones, datos y gráficas experimentales.
+- `Evidencias/`: fotografías y videos.
 
 ## 6. Tecnologías y herramientas
 
 - Arduino IDE.
 - Lenguaje C/C++.
+- Arduino IDE.
 - MATLAB (identificación y simulación).
 - ArbotiX-M.
 - Servomotores DYNAMIXEL AX-12A.
@@ -73,7 +74,7 @@ El trabajo se divide en las siguientes etapas:
 
 ## 8. Estado del proyecto
 
-El proyecto se encuentra en desarrollo. Se dispone de documentación, EL modelado matemático y una estructura de identificación de los actuadores. Se continúa con la configuración de hardware, implementación del control e integración del sistema.
+Finalizado
 
 ## 9. Documentación
 
