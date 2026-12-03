@@ -66,11 +66,13 @@ El trabajo se divide en las siguientes etapas:
 
 ## 7. Integrantes
 
-- Anthony Artavia Salazar | [@AnthonyAS15](https://github.com/AnthonyAS15) |
-- Kevin Joseph Berrocal Rodríguez | [@KJosephBR](https://github.com/KJosephBR) |
-- José David Luna Herrera | [@JoseDavid2604](https://github.com/JoseDavid2604) |
-- William Andrés Sánchez Ramírez | [@WilliamAndresSanchezRamirez] |
-- Luis Pablo Vargas Muñoz | [@SkyVM888](https://github.com/SkyVM888) |
+| Nombre Completo | Usuario de GitHub |
+| :--- | :---: | :---: |
+| **Anthony Artavia Salazar** | [@AnthonyAS15](https://github.com/AnthonyAS15) |
+| **Kevin Joseph Berrocal Rodríguez** | [@KJosephBR](https://github.com/KJosephBR) |
+| **José David Luna Herrera** | [@JoseDavid2604](https://github.com/JoseDavid2604) |
+| **William Andrés Sánchez Ramírez** | [@WilliamAndresSanchezRamirez] |
+| **Luis Pablo Vargas Muñoz** | [@SkyVM888](https://github.com/SkyVM888) |
 
 ## 8. Estado del proyecto
 
