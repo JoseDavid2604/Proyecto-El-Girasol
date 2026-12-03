@@ -67,7 +67,7 @@ El trabajo se divide en las siguientes etapas:
 ## 7. Integrantes
 
 | Nombre Completo | Usuario de GitHub |
-| :--- | :---: | :---: |
+| :--- | :---: |
 | **Anthony Artavia Salazar** | [@AnthonyAS15](https://github.com/AnthonyAS15) |
 | **Kevin Joseph Berrocal Rodríguez** | [@KJosephBR](https://github.com/KJosephBR) |
 | **José David Luna Herrera** | [@JoseDavid2604](https://github.com/JoseDavid2604) |
