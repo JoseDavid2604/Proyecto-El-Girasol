@@ -70,7 +70,7 @@ El trabajo se divide en las siguientes etapas:
 - Kevin Joseph Berrocal Rodríguez.
 - José David Luna Herrera.
 - William Andrés Sánchez Ramírez.
-- Luis Pablo Vargas Muñoz.
+- Luis Pablo Vargas Muñoz | [@SkyVM888] |
 
 ## 8. Estado del proyecto
 
